@@ -261,8 +261,8 @@ body{
 }
 
 .groupCol{
-  flex:0 0 760px;
-  min-width:760px;
+  flex:0 0 340px;
+  min-width:340px;
   border:1px solid var(--line);
   border-radius:22px;
   background:linear-gradient(180deg,rgba(255,255,255,.68),rgba(255,255,255,.42));
@@ -297,17 +297,7 @@ body{
 @media (prefers-color-scheme: dark){
   .groupCol__count{background:rgba(0,0,0,.14)}
 }
-.groupCol__list{
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-}
-.groupCol__list .card{
-  width:calc(50% - 5px);
-}
-@media (max-width:700px){
-  .groupCol__list .card{width:100%}
-}
+.groupCol__list{display:grid;gap:10px}
 
 .card{
   position:relative;
