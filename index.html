@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>保鲜小管家</title>
+    <link rel="stylesheet" href="./app.css" />
+  </head>
+  <body>
+    <div class="bg">
+      <div class="bg__grain" aria-hidden="true"></div>
+      <div class="bg__float bg__float--1" aria-hidden="true"></div>
+      <div class="bg__float bg__float--2" aria-hidden="true"></div>
+      <div class="bg__float bg__float--3" aria-hidden="true"></div>
+    </div>
+
+    <header class="top">
+      <div class="top__brand">
+        <div class="brandMark" aria-hidden="true">🥬</div>
+        <div>
+          <div class="top__title">保鲜小管家</div>
+          <div class="top__sub" id="todayLine"></div>
+        </div>
+      </div>
+
+      <div class="top__chips">
+        <div class="chip chip--ok" id="chipOk"></div>
+        <div class="chip chip--warn" id="chipWarn"></div>
+        <div class="chip chip--bad" id="chipBad"></div>
+      </div>
+
+      <div class="top__actions">
+        <button class="btn btn--ghost" id="btnOpenCatalog" type="button">食材库</button>
+        <button class="btn btn--ghost" id="btnOpenSettings" type="button">设置</button>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="panel panel--left">
+        <div class="panel__head">
+          <div class="panel__title">新增记录</div>
+          <div class="panel__hint">临期前一天会变橙色，过期会变红色</div>
+        </div>
+
+        <form class="form" id="addForm">
+          <label class="field">
+            <span class="field__label">食材/日用品</span>
+            <div class="combo" id="combo">
+              <input
+                class="input input--combo"
+                id="nameInput"
+                placeholder="输入关键字，例如：牛奶 / 鸡蛋 / 苹果…"
+                autocomplete="off"
+              />
+              <button class="combo__btn" id="btnComboOpen" type="button" aria-label="打开列表">⌄</button>
+              <div class="combo__pop" id="comboPop" role="listbox" aria-label="食材列表"></div>
+            </div>
+          </label>
+
+          <div class="form__grid">
+            <label class="field">
+              <span class="field__label">购买日期</span>
+              <input class="input" id="purchaseInput" type="date" />
+            </label>
+
+            <label class="field">
+              <span class="field__label">保质期（天）</span>
+              <input class="input" id="shelfLifeInput" type="number" min="0" step="1" />
+            </label>
+          </div>
+
+          <div class="form__grid">
+            <label class="field">
+              <span class="field__label">数量</span>
+              <input class="input" id="qtyInput" type="number" min="0" step="0.5" placeholder="可选" />
+            </label>
+
+            <label class="field">
+              <span class="field__label">单位</span>
+              <select class="input" id="unitInput">
+                <option value="份">份</option>
+                <option value="个">个</option>
+                <option value="盒">盒</option>
+                <option value="瓶">瓶</option>
+                <option value="袋">袋</option>
+                <option value="g">g</option>
+                <option value="kg">kg</option>
+                <option value="ml">ml</option>
+                <option value="L">L</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="field">
+            <span class="field__label">分类</span>
+            <select class="input" id="categoryInput">
+              <option value="蔬菜">蔬菜</option>
+              <option value="水果">水果</option>
+              <option value="蛋奶">蛋奶</option>
+              <option value="肉类">肉类</option>
+              <option value="主食">主食</option>
+              <option value="零食">零食</option>
+              <option value="饮品">饮品</option>
+              <option value="调味">调味</option>
+              <option value="其他">其他</option>
+            </select>
+          </label>
+
+          <div class="form__cta">
+            <button class="btn btn--primary" type="submit">加入清单</button>
+            <button class="btn btn--ghost" id="btnQuickClear" type="button">清空</button>
+          </div>
+        </form>
+
+        <div class="filters">
+          <div class="filters__title">快速筛选</div>
+          <div class="seg" role="tablist" aria-label="筛选">
+            <button class="seg__btn is-active" data-filter="all" type="button">全部</button>
+            <button class="seg__btn" data-filter="warn" type="button">临期</button>
+            <button class="seg__btn" data-filter="expired" type="button">过期</button>
+            <button class="seg__btn" data-filter="archived" type="button">已用完</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel panel--right">
+        <div class="panel__head panel__head--right">
+          <div class="panel__title">我的清单</div>
+          <div class="panel__hint" id="listHint"></div>
+        </div>
+        <div class="list" id="list"></div>
+      </section>
+    </main>
+
+    <dialog class="modal" id="catalogModal">
+      <form method="dialog" class="modal__card">
+        <div class="modal__head">
+          <div class="modal__title">食材库</div>
+          <button class="btn btn--ghost" value="cancel" type="submit">关闭</button>
+        </div>
+
+        <div class="modal__body">
+          <div class="catalogTools">
+            <input class="input" id="catalogSearch" placeholder="搜索食材，比如：番茄 / 牛奶 / 鸡蛋…" />
+            <div class="chips" id="catalogChips"></div>
+          </div>
+          <div class="catalogGrid" id="catalogGrid"></div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="settingsModal">
+      <form method="dialog" class="modal__card">
+        <div class="modal__head">
+          <div class="modal__title">设置与数据</div>
+          <button class="btn btn--ghost" value="cancel" type="submit">关闭</button>
+        </div>
+
+        <div class="modal__body">
+          <div class="settingsSection">
+            <div class="settingsSection__title">默认保质期（按分类）</div>
+            <div class="settingsGrid" id="settingsGrid"></div>
+          </div>
+
+          <div class="settingsSection">
+            <div class="settingsSection__title">数据备份</div>
+            <div class="settingsActions">
+              <button class="btn btn--primary" id="btnExport" type="button">导出 JSON</button>
+              <button class="btn btn--ghost" id="btnExportMd" type="button">导出 Markdown</button>
+              <label class="btn btn--ghost">
+                导入 JSON
+                <input class="fileInput" id="importFile" type="file" accept="application/json" />
+              </label>
+              <button class="btn btn--ghost" id="btnClearAll" type="button">清空全部数据</button>
+            </div>
+            <div class="settingsTip">导入会校验格式；清空操作不可恢复</div>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
